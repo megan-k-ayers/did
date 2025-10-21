@@ -196,6 +196,12 @@ compute.att_gt <- function(dp) {
         # matrix of covariates
         covariates <- model.matrix(xformla, data=disdat)
 
+        # cluster variable
+        clust_var_vec <- NULL
+        if ((length(clustervars) > 0)) {
+          clust_var_vec <- disdat[[clustervars]]
+        }
+
         #-----------------------------------------------------------------------------
         # more checks for enough observations in each group
 
@@ -249,11 +255,22 @@ compute.att_gt <- function(dp) {
 
         if (inherits(est_method,"function")) {
           # user-specified function
-          attgt <- est_method(y1=Ypost, y0=Ypre,
-                              D=G,
-                              covariates=covariates,
-                              i.weights=w,
-                              inffunc=TRUE)
+          if ("clust_var_vec" %in% names(formals(est_method)) ||
+              "..." %in% names(formals(est_method))) {
+            attgt <- est_method(y1=Ypost, y0=Ypre,
+                                D=G,
+                                covariates=covariates,
+                                i.weights=w,
+                                inffunc=TRUE,
+                                clust_var_vec = clust_var_vec)
+          } else {
+            attgt <- est_method(y1=Ypost, y0=Ypre,
+                                D=G,
+                                covariates=covariates,
+                                i.weights=w,
+                                inffunc=TRUE)
+          }
+
         } else if (est_method == "ipw") {
           # inverse-probability weights
           attgt <- DRDID::std_ipw_did_panel(Ypost, Ypre, G,
