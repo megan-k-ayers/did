@@ -199,7 +199,7 @@ compute.att_gt <- function(dp) {
         # cluster variable
         clust_var_vec <- NULL
         if ((length(dp$clustervars) > 0)) {
-          clust_var_vec <- disdat[[clustervars]]
+          clust_var_vec <- disdat[[dp$clustervars]]
         }
 
         #-----------------------------------------------------------------------------
